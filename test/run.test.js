@@ -61,6 +61,7 @@ function fakeServices({ files, diff = '', baseline = null, statusError = null })
       return files[filePath];
     },
     findFiles: (pattern) => (pattern in files ? [pattern] : []),
+    sourceFileExists: () => true,
     git: {
       mergeBase: (ref) => (ref === 'origin/dev' ? 'merge-base' : 'unexpected'),
       changedLinesDiff: (mergeBase) => (mergeBase === 'merge-base' ? diff : ''),
@@ -250,7 +251,7 @@ describe('loadCoverageReport', () => {
           { pattern: 'packages/map-core/coverage/lcov.info', pathPrefix: 'packages/map-core/' },
         ],
       },
-      { readFile: (filePath) => files[filePath], findFiles },
+      { readFile: (filePath) => files[filePath], findFiles, sourceFileExists: () => true },
     );
 
     assert.deepEqual(plainReport(report), {
@@ -263,7 +264,23 @@ describe('loadCoverageReport', () => {
     assert.throws(() =>
       loadCoverageReport(
         { workspace, lcovInputs: [{ pattern: 'missing/*/lcov.info', pathPrefix: '' }] },
-        { readFile: () => '', findFiles: () => [] },
+        { readFile: () => '', findFiles: () => [], sourceFileExists: () => true },
+      ),
+    );
+  });
+
+  it('fails when no source path of an lcov file exists in the repository', () => {
+    const lcov = 'SF:src/map.ts\nDA:1,1\nend_of_record\n';
+    const repositoryFiles = new Set(['packages/map-core/src/map.ts']);
+
+    assert.throws(() =>
+      loadCoverageReport(
+        { workspace, lcovInputs: [{ pattern: 'packages/map-core/coverage/lcov.info', pathPrefix: '' }] },
+        {
+          readFile: () => lcov,
+          findFiles: (pattern) => [pattern],
+          sourceFileExists: (filePath) => repositoryFiles.has(filePath),
+        },
       ),
     );
   });

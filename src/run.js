@@ -14,7 +14,7 @@ const MAX_BASELINE_ANCESTORS = 100;
  * Pushes to a project branch: save the merged lcov as the baseline later pull requests compare with.
  *
  * `context`: { workspace, eventName, event, ref, runUrl, configPath, lcovInputs: [{ pattern, pathPrefix }] }
- * `services`: { readFile, findFiles, git, github, uploadBaseline, appendSummary, log }
+ * `services`: { readFile, findFiles, sourceFileExists, git, github, uploadBaseline, appendSummary, log }
  * Returns { failed }.
  */
 export async function runCoverageCheck(context, services) {
@@ -24,12 +24,20 @@ export async function runCoverageCheck(context, services) {
   return recordBranchCoverage(context, services, config, report);
 }
 
-/** Parses every lcov file the inputs name and merges them into one repository-relative report. */
-export function loadCoverageReport({ workspace, lcovInputs }, { readFile, findFiles }) {
+/**
+ * Parses every lcov file the inputs name and merges them into one repository-relative report.
+ * An lcov file whose source paths name no file of the repository has a wrong path prefix: without
+ * this check no changed line would match and the patch status would pass unseen.
+ */
+export function loadCoverageReport({ workspace, lcovInputs }, { readFile, findFiles, sourceFileExists }) {
   const reports = lcovInputs.flatMap(({ pattern, pathPrefix }) => {
     const lcovPaths = findFiles(pattern);
     if (lcovPaths.length === 0) throw new Error(`no lcov file matches "${pattern}"`);
-    return lcovPaths.map((lcovPath) => parseLcov(readFile(lcovPath), { pathPrefix, workspace }));
+    return lcovPaths.map((lcovPath) => {
+      const report = parseLcov(readFile(lcovPath), { pathPrefix, workspace });
+      requireRepositorySources(lcovPath, report, sourceFileExists);
+      return report;
+    });
   });
   return mergeReports(reports);
 }
@@ -92,6 +100,14 @@ async function loadBaselineReport(context, services, baseBranch, mergeBase) {
   }
   services.log.info(`Comparing with the coverage baseline of ${baseline.commit} (run ${baseline.runId})`);
   return parseLcov(baseline.lcov, { workspace: context.workspace });
+}
+
+function requireRepositorySources(lcovPath, report, sourceFileExists) {
+  const sourcePaths = [...report.keys()];
+  if (sourcePaths.length === 0 || sourcePaths.some(sourceFileExists)) return;
+  throw new Error(
+    `no source file listed in ${lcovPath} exists in the repository (first: ${sourcePaths[0]}); check its path prefix in lcov-files`,
+  );
 }
 
 function projectBranches(config, context) {

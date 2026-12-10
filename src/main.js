@@ -1,4 +1,4 @@
-import { appendFileSync, globSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { uploadArtifact } from './artifact.js';
 import { BASELINE_ARTIFACT_NAME } from './baseline.js';
@@ -34,6 +34,7 @@ function createRunnerServices() {
   return {
     readFile: (filePath) => readFileSync(path.resolve(workspace, filePath), 'utf8'),
     findFiles: (pattern) => globSync(pattern, { cwd: workspace }).sort(),
+    sourceFileExists: (filePath) => existsSync(path.resolve(workspace, filePath)),
     git: createGit(workspace),
     github: createGitHubClient({
       token: readInput('github-token'),

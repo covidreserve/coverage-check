@@ -49,7 +49,7 @@ Pin the action by full commit SHA with a `# v1` comment.
 
 | Input | Default | Meaning |
 | --- | --- | --- |
-| `lcov-files` | required | One lcov path or glob per line, optionally followed by a path prefix (see below). Every line must match at least one file. |
+| `lcov-files` | required | One lcov path or glob per line, optionally followed by a path prefix (see below). Every line must match at least one file, and each lcov file must name at least one source file that exists in the repository (a wrong prefix fails the step instead of silently matching no changed line). |
 | `config` | `.github/coverage.yml` | Path of the coverage config. |
 | `github-token` | `${{ github.token }}` | Token for the commit statuses and the baseline artifacts. |
 
