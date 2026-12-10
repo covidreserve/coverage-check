@@ -146,7 +146,7 @@ The rules follow Codecov's lcov processing, so thresholds carry over unchanged:
 - **Project**: all lcov files under `paths`, without ignored files. With `target: auto` it passes when coverage ≥ base coverage − threshold, where the base coverage comes from the `coverage-baseline.lcov` artifact of the merge base, or of its nearest first-parent ancestor whose push run succeeded and still has the artifact. Without such a baseline it passes with "no baseline yet". With a numeric target it passes when coverage ≥ target − threshold.
 - The project status is only evaluated for pull requests into a project branch; elsewhere it passes with "Not evaluated on this branch".
 
-Known differences from Codecov: Codecov drops branch data for `.js` files and for line 1 of `.ts` files; this action uses it. Baselines expire with the repository's artifact retention (90 days by default).
+Known differences from Codecov: Codecov drops branch data for `.js` files and for line 1 of `.ts` files; this action uses it. Codecov matches `branches` against the pull request's head branch, so it never set a project status on pull requests from feature branches; this action matches the branch the pull request targets. Baselines expire with the repository's artifact retention (90 days by default).
 
 ## Permissions, Dependabot and forks
 
