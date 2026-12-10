@@ -1,0 +1,8 @@
+patch:
+  target: 90
+  threshold: 5
+project:
+  target: auto
+  threshold: 1
+ignore:
+  - test
