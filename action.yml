@@ -1,0 +1,17 @@
+name: Coverage check
+description: Checks patch and project line coverage from lcov reports and posts coverage/patch and coverage/project commit statuses.
+inputs:
+  lcov-files:
+    description: >
+      One lcov file or glob per line, optionally followed by a path prefix that makes the
+      file's source paths repository-relative (for lcov produced inside a subproject).
+    required: true
+  config:
+    description: Path of the coverage config.
+    default: .github/coverage.yml
+  github-token:
+    description: Token for commit statuses and baseline artifacts (needs statuses write and actions read).
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: src/main.js
