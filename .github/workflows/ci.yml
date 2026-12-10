@@ -21,11 +21,12 @@ jobs:
         with:
           node-version: 24
       - name: Unit tests
-        run: >-
-          node --test --test-concurrency=2 --experimental-test-coverage --test-coverage-exclude='test/**'
-          --test-reporter=spec --test-reporter-destination=stdout
-          --test-reporter=lcov --test-reporter-destination=coverage/lcov.info
-          "test/**/*.test.js"
+        run: |
+          mkdir -p coverage
+          node --test --test-concurrency=2 --experimental-test-coverage --test-coverage-exclude='test/**' \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \
+            "test/**/*.test.js"
       - name: Coverage
         uses: ./
         with:
